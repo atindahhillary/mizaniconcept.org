@@ -99,6 +99,7 @@ const footer = () => `
       </ul>
     </div>
   </div>
+  <p class="wrap footer-promise">All wellbeing, student and participant data is anonymous, and photos are shared with informed consent. The dignity and privacy of every young person in our programs is protected unconditionally.</p>
   <div class="wrap footer-base">
     <p>&copy; ${new Date().getFullYear()} Mizani Concept, Kenya. Est. 2017.</p>
     <p><a href="/privacy">Privacy notice</a></p>
