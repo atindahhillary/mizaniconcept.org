@@ -4,6 +4,7 @@ const CART_KEY = "mizani-cart-v1";
 const KES_RATE = 130;
 const ORDER_ENDPOINT = "https://formsubmit.co/ajax/info@mizaniconcept.org";
 const WA = "254724116694";
+const PENDING = "mizani-pending-order";
 
 let catalog = {};
 const usd = (n) => `$${n.toLocaleString("en-US")}`;
@@ -104,6 +105,20 @@ function renderCheckout() {
   ck.querySelector("[data-summary-kes]").textContent = kes(subtotal());
 }
 
+// Coming back from Paystack (it adds ?trxref=...&reference=... to the return address)
+const back = new URLSearchParams(location.search);
+if (ck && (back.has("trxref") || back.has("reference"))) {
+  ck.dataset.done = "1";
+  ck.querySelectorAll("[data-checkout-empty],[data-checkout-form],[data-order-summary]").forEach((n) => (n.hidden = true));
+  let pending = {};
+  try { pending = JSON.parse(sessionStorage.getItem(PENDING)) || {}; } catch {}
+  const orderRef = pending.ref || (back.get("reference") || "").replace(/-[A-Z0-9]{3}$/, "");
+  const panel = ck.querySelector("[data-card-return]");
+  panel.hidden = false;
+  panel.querySelector("[data-return-ref]").textContent = orderRef;
+  panel.querySelector("[data-return-wa]").href = `https://wa.me/${WA}?text=${encodeURIComponent(`Hi Mizani, I have a question about order ${orderRef}.`)}`;
+}
+
 const ref = () => "MZ-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
 
 ck?.querySelector("[data-checkout-form]").addEventListener("submit", async (e) => {
@@ -150,12 +165,32 @@ ck?.querySelector("[data-checkout-form]").addEventListener("submit", async (e) =
     status.replaceChildren("Sorry, the order did not send. ", Object.assign(el("a", { href: wa, rel: "noopener" }, "Send it on WhatsApp instead"), {}), ".");
     return;
   }
+  // Card: hand over to Paystack's own page. The order email above already went to Mizani.
+  let cardNote = "";
+  if (data.payment === "Card") {
+    try {
+      const r = await fetch("/api/pay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: orderRef, email: data.email, name: `${data.first_name} ${data.last_name}`, phone: data.phone, items: cart.map(({ slug, option, personalise, qty }) => ({ slug, option, personalise, qty })) }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.url) throw new Error(j.error || "We could not start the card payment just now.");
+      try { sessionStorage.setItem(PENDING, JSON.stringify({ ref: orderRef })); localStorage.removeItem(CART_KEY); } catch {}
+      location.href = j.url;
+      return;
+    } catch (err) {
+      cardNote = `${err.message} Your order is saved, so please pay by M-Pesa Paybill or bank transfer below, or message us on WhatsApp.`;
+    }
+  }
   ck.dataset.done = "1";
   form.hidden = true;
   ck.querySelector("[data-order-summary]").hidden = false;
   const conf = ck.querySelector("[data-confirmation]");
   conf.hidden = false;
   conf.querySelectorAll("[data-order-ref]").forEach((n) => (n.textContent = orderRef));
+  const note = ck.querySelector("[data-card-note]");
+  if (note) { note.textContent = cardNote; note.hidden = !cardNote; }
   conf.querySelector("[data-pay-total]").textContent = usd(total);
   conf.querySelector("[data-pay-kes]").textContent = kes(total);
   conf.querySelector("[data-wa-confirm]").href = `https://wa.me/${WA}?text=${encodeURIComponent(`Hi Mizani, I have paid for order ${orderRef} (${usd(total)}). Here is my confirmation message:`)}`;

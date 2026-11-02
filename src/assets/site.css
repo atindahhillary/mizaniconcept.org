@@ -423,3 +423,6 @@ dialog::backdrop { background: rgba(15, 28, 22, .65); }
 .sdg-11 { --sdg: #FD9D24; }
 .sdg-13 { --sdg: #3F7E44; }
 .sdg-16 { --sdg: #00689D; }
+.pay-options .pay-option { display: flex; margin: 0; font-weight: 400; color: var(--ink); }
+.pay-option > span { display: grid; gap: 2px; }
+.pay-option input { flex: none; }

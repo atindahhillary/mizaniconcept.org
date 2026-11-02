@@ -35,10 +35,22 @@ node serve.mjs     # preview at http://localhost:4321
 The form posts to [FormSubmit](https://formsubmit.co) and delivers to `info@mizaniconcept.org`.
 **The first real submission triggers a one-time activation email to that inbox. Someone must click the link in it**, otherwise messages are not delivered. If sending fails, the form falls back to a pre-filled email.
 
+## Card payments (Paystack)
+
+The checkout has a "Visa or Mastercard" option that is **hidden until a key is set**. Cards are paid on Paystack's own page, so card numbers never touch this site.
+
+1. Mizani opens a Paystack business account for Kenya (needs the company registration, KRA PIN and director IDs) and sets its settlement bank account to the NCBA account.
+2. In Vercel: Project, Settings, Environment Variables, add `PAYSTACK_SECRET_KEY` for Production. Start with the **test** key (`sk_test_...`), then redeploy.
+3. Place a test order with Paystack's test card, check it in the Paystack dashboard, then swap in the **live** key (`sk_live_...`) and redeploy.
+
+How it works: `api/pay.js` prices the cart on the server from `src/data/products.json` (browser-sent prices are ignored), creates a Paystack transaction in KES at the fixed rate in `api/_quote.js` (130), and returns the payment page address. Paystack sends the buyer back to `/checkout`, which shows a thank-you panel. Run `npm test` for the server tests.
+
+Known limits: the card charge covers items only (shipping is billed after it is quoted); carts with a "from" priced item (the dashiki) must pay by transfer; the return panel does not verify the payment, so match payments in the Paystack dashboard using the order number; the 130 rate is also in `src/assets/cart.js` and `src/assets/site.js`.
+
 ## Open items for the Mizani team
 
 1. Store checkout and donations use the NCBA M-Pesa Paybill 880100 (account 1011645723, PEMS MIZANI LIMITED) and the NCBA bank/SWIFT details. Store orders arrive at info@ with an `MZ-` order reference; payments must be matched by hand.
-2. **Online card payments** (Paystack, Pesapal or PayPal) would let buyers pay instantly instead of by transfer.
+2. **Card payments (Visa, Mastercard)** are built but switched off until Mizani adds a Paystack key. See "Card payments" below.
 3. **Confirm +254 724 116694 is on WhatsApp**, since store orders and confirmations use `wa.me` links.
 4. **Impact evidence**: real numbers served since 2017, Thrive Scale results, 2 to 3 consented stories, team/board, registration number. None were invented for this site.
 5. **Safeguarding / child protection policy** to publish alongside the privacy notice.

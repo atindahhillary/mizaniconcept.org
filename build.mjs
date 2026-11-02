@@ -9,6 +9,10 @@ const EMAIL = "info@mizaniconcept.org";
 const PHONE = "+254724116694";
 const PHONE_DISPLAY = "+254 724 116694";
 const OUT = "dist";
+// Card payments appear only when PAYSTACK_SECRET_KEY is set in Vercel (the key itself is never read here).
+const CARDS = Boolean(process.env.PAYSTACK_SECRET_KEY);
+const CARD_OPTION = `<label class="pay-option"><input type="radio" name="payment" value="Card"><span><strong>Visa or Mastercard</strong><small>Secure card payment on Paystack's own page. Pays for your items now; shipping is billed after we quote it.</small></span></label>`;
+const CARD_PRIVACY = ` If you pay by card, your card details are typed on Paystack's secure page and never reach this website or Mizani; Paystack processes the payment under its own terms.`;
 // Content hash per asset so browsers fetch new CSS/JS after every change
 const ver = (f) => createHash("sha1").update(readFileSync(join("src/assets", f))).digest("hex").slice(0, 8);
 const V = { css: ver("site.css"), site: ver("site.js"), cart: ver("cart.js") };
@@ -313,7 +317,10 @@ for (const file of pages) {
   if (meta.jsonld === "store") meta.jsonld = storeLd();
   const name = file.replace(/\.html$/, "");
   const path = name === "index" ? "/" : name === "404" ? "/404" : `/${name}`;
-  const body = raw.slice(m[0].length).replace("<!-- products -->", PRODUCTS.map(productCard).join(""));
+  const body = raw.slice(m[0].length)
+    .replace("<!-- products -->", PRODUCTS.map(productCard).join(""))
+    .replace("<!-- card-option -->", CARDS ? CARD_OPTION : "")
+    .replace("<!-- card-privacy -->", CARDS ? CARD_PRIVACY : "");
   writeFileSync(join(OUT, file), layout(meta, body, path));
   if (!meta.noindex) sitemap.push(SITE + (path === "/" ? "/" : path));
 }

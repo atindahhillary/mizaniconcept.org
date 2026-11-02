@@ -45,6 +45,7 @@
       <fieldset class="field pay-options">
         <legend class="sr-only">Payment method</legend>
         <label class="pay-option"><input type="radio" name="payment" value="M-Pesa Paybill" checked><span><strong>M-Pesa Paybill</strong><small>Fastest within Kenya</small></span></label>
+        <!-- card-option -->
         <label class="pay-option"><input type="radio" name="payment" value="Bank transfer"><span><strong>Bank transfer</strong><small>Local or international (SWIFT)</small></span></label>
       </fieldset>
       <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -60,7 +61,18 @@
       <p class="muted small">About <span data-summary-kes>KES 0</span>. Shipping is quoted separately once we confirm your order.</p>
     </aside>
 
+    <div class="card confirmation" hidden data-card-return tabindex="-1">
+      <span class="eyebrow">Back from the card payment</span>
+      <h2>Thank you. We are confirming your payment for order <span data-return-ref></span>.</h2>
+      <p>Paystack emails you a receipt as soon as the payment is confirmed, and we then confirm shipping. If the payment did not go through, you can still pay by M-Pesa Paybill <strong>880100</strong> (account <strong>1011645723</strong>) or by bank transfer, using your order number.</p>
+      <div class="btn-row">
+        <a class="btn btn-clay" href="https://wa.me/254724116694" rel="noopener" data-return-wa>Message us on WhatsApp</a>
+        <a class="btn btn-outline" href="/store">Continue shopping</a>
+      </div>
+    </div>
+
     <div class="card confirmation" hidden data-confirmation tabindex="-1">
+      <p class="form-status err" role="alert" data-card-note hidden></p>
       <span class="eyebrow">Order received</span>
       <h2>Thank you. Your order number is <span data-order-ref></span>.</h2>
       <p>Please pay <strong data-pay-total></strong> (about <span data-pay-kes></span>). For bank transfers, use your order number as the reference. For M-Pesa, send us the M-Pesa confirmation message with your order number. We will then confirm shipping and dispatch your piece.</p>
