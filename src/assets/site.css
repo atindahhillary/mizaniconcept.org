@@ -357,3 +357,8 @@ main:focus { outline: none; }
 .hero-pause { position: absolute; right: 16px; bottom: 16px; z-index: 2; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid rgba(248,244,238,.6); background: rgba(20,38,30,.7); color: #fff; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
 .hero-pause:hover { background: rgba(20,38,30,.9); }
 @media (max-width: 720px) { .hero-pause { top: 12px; bottom: auto; right: 12px; min-height: 40px; padding: 0 12px; } }
+
+/* Centred page hero (About) */
+.hero-center .wrap { text-align: center; }
+.hero-center h1, .hero-center .lead { margin-inline: auto; }
+.hero-center .btn-row { justify-content: center; }
