@@ -2,8 +2,6 @@
 const EMAIL = "info@mizaniconcept.org";
 const FORM_ENDPOINT = `https://formsubmit.co/ajax/${EMAIL}`;
 
-document.body.classList.add("page-" + (location.pathname.replace(/\/$/, "").split("/").pop() || "home"));
-
 // Hide the mobile give bar while the page's first buttons are on screen, so it never covers them
 const giveBar = document.querySelector(".mobile-give");
 const heroButtons = document.querySelector("main > section:first-child .btn-row");
@@ -37,12 +35,12 @@ document.querySelectorAll("[data-give]").forEach((btn) =>
   btn.addEventListener("click", () => {
     const amt = btn.dataset.give;
     const label = dialog.querySelector("[data-amount]");
-    if (label) label.textContent = amt ? `Suggested gift: ${amt}` : "Give any amount";
+    if (label) label.textContent = amt ? `Amount to enter: ${amt}` : "Give any amount";
     dialog.showModal();
   })
 );
 dialog?.querySelector(".dialog-close")?.addEventListener("click", () => dialog.close());
-dialog?.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+dialog?.addEventListener("click", (e) => { if (e.target === dialog || e.target.closest("[data-close-dialog]")) dialog.close(); });
 document.querySelectorAll("[data-copy]").forEach((btn) =>
   btn.addEventListener("click", async () => {
     try {
@@ -67,7 +65,10 @@ if (form) {
   const as = new URLSearchParams(location.search).get("as");
   const select = form.querySelector("#role");
   if (as && select.querySelector(`option[value="${as}"]`)) select.value = as;
-  const toggleMinor = () => form.querySelector("#minor-note").hidden = select.value !== "youth";
+  const toggleMinor = () => {
+    form.querySelector("#minor-note").hidden = select.value !== "youth";
+    form.querySelector("#donor-note").hidden = select.value !== "donor";
+  };
   select.addEventListener("change", toggleMinor);
   toggleMinor();
 
@@ -81,7 +82,6 @@ if (form) {
     btn.disabled = true;
     btn.textContent = "Sending...";
     status.className = "form-status";
-    status.setAttribute("role", "status");
     status.textContent = "";
     try {
       const res = await fetch(FORM_ENDPOINT, {
@@ -94,12 +94,13 @@ if (form) {
       form.reset();
       toggleMinor();
       status.className = "form-status ok";
-      status.textContent = "Thank you. Your message has reached the Mizani team and we will reply within 3 working days.";
+      status.innerHTML = 'Thank you. Your message has reached the Mizani team and we will reply within 3 working days. Meanwhile, you can <a href="/give">give $10 to fund a term</a> or <a href="https://wa.me/254724116694" rel="noopener">WhatsApp us</a>.';
     } catch {
       const body = encodeURIComponent(Object.entries(data).filter(([k]) => !k.startsWith("_")).map(([k, v]) => `${k}: ${v}`).join("\n"));
       status.className = "form-status err";
-      status.setAttribute("role", "alert");
       status.innerHTML = `Sorry, the message did not send. Please <a href="mailto:${EMAIL}?subject=${encodeURIComponent("Website enquiry: " + roleText)}&body=${body}">email it to us instead</a> or WhatsApp +254 724 116694.`;
+      status.tabIndex = -1;
+      status.focus();
     } finally {
       btn.disabled = false;
       btn.textContent = "Send my message";
@@ -107,11 +108,22 @@ if (form) {
   });
 }
 
-// Hero background video: respect reduced-motion preferences
+// Hero background video: plays only without reduced motion, and can be paused
 const heroVideo = document.querySelector("[data-hero-video]");
-if (heroVideo && matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  heroVideo.removeAttribute("autoplay");
-  heroVideo.pause();
+const pauseBtn = document.querySelector(".hero-pause");
+if (heroVideo) {
+  const setLabel = () => {
+    pauseBtn.setAttribute("aria-pressed", String(heroVideo.paused));
+    pauseBtn.textContent = heroVideo.paused ? "Play background video" : "Pause background video";
+  };
+  if (pauseBtn) {
+    pauseBtn.hidden = false;
+    pauseBtn.addEventListener("click", () => (heroVideo.paused ? heroVideo.play().catch(() => {}) : heroVideo.pause()));
+    heroVideo.addEventListener("play", setLabel);
+    heroVideo.addEventListener("pause", setLabel);
+    setLabel();
+  }
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) heroVideo.play().catch(() => {});
 }
 
 // Impact calculator on the Give page
@@ -123,12 +135,12 @@ if (calc) {
   const update = () => {
     const usd = Math.max(0, Math.round(Number(input.value) || 0));
     const students = Math.floor(usd / 10);
-    out("[data-calc-students]").textContent = students.toLocaleString("en-US");
-    out("[data-calc-label]").textContent = students === 1 ? "student funded for a full term" : "students funded for a full term";
+    out("[data-calc-students]").textContent = usd > 0 && usd < 10 ? `${usd * 10}%` : students.toLocaleString("en-US");
+    out("[data-calc-label]").textContent = usd > 0 && usd < 10 ? "of one student's term" : students === 1 ? "student funded for a full term" : "students funded for a full term";
     out("[data-calc-pads]").textContent = Math.floor(usd / 15).toLocaleString("en-US");
     out("[data-calc-kes]").textContent = "KES " + (usd * 130).toLocaleString("en-KE");
     const giveBtn = out("[data-calc-give]");
-    giveBtn.dataset.give = `$${usd} (about KES ${(usd * 130).toLocaleString("en-KE")})`;
+    giveBtn.dataset.give = `KES ${(usd * 130).toLocaleString("en-KE")} (about $${usd})`;
     giveBtn.textContent = usd ? `Give $${usd} by M-Pesa` : "Give by M-Pesa";
     chips.forEach((c) => c.setAttribute("aria-pressed", String(Number(c.dataset.amount) === usd)));
   };
@@ -151,7 +163,8 @@ document.querySelectorAll("[data-quick-form]").forEach((f) =>
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), _subject: f.dataset.subject, _captcha: "false" }),
       });
-      if (!res.ok) throw new Error("send failed");
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === "false" || json.success === false) throw new Error("send failed");
       f.reset();
       status.textContent = f.dataset.done;
     } catch {

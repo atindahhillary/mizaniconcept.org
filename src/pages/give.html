@@ -1,19 +1,22 @@
 <!--meta
 {
+  "updated": "2026-12-22",
+  "crumb": "Give",
+  "jsonld": {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I give from Kenya?","acceptedAnswer":{"@type":"Answer","text":"Open M-Pesa, choose Lipa na M-Pesa, then Pay Bill. Enter business number 880100 and account number 1011645723, then your amount and PIN. The payment goes to Mizani's NCBA account, PEMS MIZANI LIMITED."}},{"@type":"Question","name":"Can I give from outside Kenya?","acceptedAnswer":{"@type":"Answer","text":"Yes. Send a bank transfer to NCBA Bank, Kahawa Sukari Branch, account name PEMS MIZANI LIMITED, account number 1011645723, SWIFT/BIC CBAFKENX. Use \"Donation\" and your name as the reference."}},{"@type":"Question","name":"Will I get a receipt?","acceptedAnswer":{"@type":"Answer","text":"Yes. Send your M-Pesa or bank confirmation to us on WhatsApp (+254 724 116694) or email (info@mizaniconcept.org) and we will send a thank-you receipt."}},{"@type":"Question","name":"What exactly does $10 cover?","acceptedAnswer":{"@type":"Answer","text":"One student's mentorship, wellness sessions and curriculum materials for a full school term."}},{"@type":"Question","name":"Can my company or school partner with Mizani?","acceptedAnswer":{"@type":"Answer","text":"We welcome partners who bring tools and teaching aids, sponsor camp places or help build safe spaces. Tell us about your idea."}},{"@type":"Question","name":"Can I see the work before I give?","acceptedAnswer":{"@type":"Answer","text":"Yes. Donors are welcome to visit the field or attend a camp. Arrange a visit."}}]},
   "title": "Donate to Mizani Concept | Support Kenyan Youth via M-Pesa",
-  "description": "Donate to Mizani Concept by M-Pesa or card. $10 (about KES 1,300) funds one Kenyan student for a full term of mentorship, wellness sessions and materials."
+  "description": "Donate to Mizani Concept by M-Pesa Paybill or bank transfer. $10 (about KES 1,300) funds one Kenyan student for a full term of mentorship, wellness sessions and materials."
 }
 -->
 <section class="page-hero hero-photo">
-  <img class="hero-bg" src="/assets/img/school-session.webp" alt="" width="1280" height="590">
+  <img class="hero-bg" src="/assets/img/school-session.webp" alt="" width="1280" height="590" fetchpriority="high">
   <div class="wrap">
     <span class="eyebrow">Support our work</span>
-    <h1>$10. One term. One young person.</h1>
+    <h1>Donate $10. Fund one young person's term.</h1>
     <p class="hook-line">Less than a takeaway lunch. More than a term of change.</p>
     <p class="lead">Your gift covers a student's mentorship, wellness sessions and curriculum materials for a full school term. This term we aim to reach 800 young people across Kenya, a goal of $8,000.</p>
     <div class="btn-row">
-      <button class="btn btn-sun" type="button" data-give="$10 (about KES 1,300)">Give $10 by M-Pesa Paybill</button>
-      <a class="btn btn-ghost-light" href="#other-ways">Card, bank or diaspora giving</a>
+      <button class="btn btn-sun" type="button" data-give="KES 1,300 (about $10)">Give $10 by M-Pesa Paybill</button>
+      <a class="btn btn-ghost-light" href="#other-ways">Bank transfer from abroad</a>
     </div>
   </div>
 </section>
@@ -27,28 +30,28 @@
     </div>
     <div class="grid grid-4">
       <article class="card tier">
-        <span class="name">Spark</span>
+        <h3 class="name">Spark</h3>
         <div class="amount">$10 <small>USD</small></div>
         <div class="kes">about KES 1,300</div>
         <p class="muted">One student, one full term. The spark that starts everything.</p>
-        <button class="btn btn-clay btn-block" type="button" data-give="$10 (about KES 1,300)">Give $10</button>
+        <button class="btn btn-clay btn-block" type="button" data-give="KES 1,300 (about $10)">Give $10</button>
       </article>
       <article class="card tier">
-        <span class="name">Flame</span>
+        <h3 class="name">Flame</h3>
         <div class="amount">$50 <small>USD</small></div>
         <div class="kes">about KES 6,500</div>
         <p class="muted">Five students for a full term. A small group, changed.</p>
-        <button class="btn btn-clay btn-block" type="button" data-give="$50 (about KES 6,500)">Give $50</button>
+        <button class="btn btn-clay btn-block" type="button" data-give="KES 6,500 (about $50)">Give $50</button>
       </article>
       <article class="card tier">
-        <span class="name">Torch</span>
+        <h3 class="name">Torch</h3>
         <div class="amount">$100 <small>USD</small></div>
         <div class="kes">about KES 13,000</div>
         <p class="muted">Ten students. One classroom. Enough to shift the energy of a school.</p>
-        <button class="btn btn-clay btn-block" type="button" data-give="$100 (about KES 13,000)">Give $100</button>
+        <button class="btn btn-clay btn-block" type="button" data-give="KES 13,000 (about $100)">Give $100</button>
       </article>
       <article class="card tier">
-        <span class="name">Wildfire</span>
+        <h3 class="name">Wildfire</h3>
         <div class="amount">$500+ <small>USD</small></div>
         <div class="kes">about KES 65,000</div>
         <p class="muted">50 or more students. Name a cohort and leave a legacy.</p>
@@ -65,8 +68,8 @@
       <h2>What will your gift do?</h2>
       <p class="lead">Type any amount, or pick one. We will show you exactly what it covers.</p>
       <div class="calc-input">
+        <label class="calc-label" for="gift">Gift amount (USD)</label>
         <span aria-hidden="true">$</span>
-        <label class="sr-only" for="gift">Gift amount in US dollars</label>
         <input id="gift" type="number" min="1" max="100000" step="1" value="50" inputmode="numeric">
       </div>
       <div class="chips" role="group" aria-label="Suggested amounts">
@@ -77,14 +80,16 @@
         <button type="button" data-amount="250">$250</button>
       </div>
     </div>
-    <div class="card calc-out" aria-live="polite">
-      <div class="stat" data-calc-students>5</div>
-      <p class="stat-label" data-calc-label>students funded for a full term</p>
+    <div class="card calc-out">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="stat" data-calc-students>5</div>
+        <p class="stat-label" data-calc-label>students funded for a full term</p>
+      </div>
       <ul>
         <li>or <strong data-calc-pads>3</strong> boxes of sanitary pads for girls</li>
         <li>about <strong data-calc-kes>KES 6,500</strong> via M-Pesa Paybill 880100</li>
       </ul>
-      <button class="btn btn-sun btn-block" type="button" data-give="$50 (about KES 6,500)" data-calc-give>Give $50 by M-Pesa</button>
+      <button class="btn btn-sun btn-block" type="button" data-give="KES 6,500 (about $50)" data-calc-give>Give $50 by M-Pesa</button>
       <p class="muted small note">Based on Mizani's costs of $10 per student per term and $15 per box of sanitary pads.</p>
     </div>
   </div>
@@ -110,7 +115,7 @@
     <div>
       <span class="eyebrow">Other ways to give</span>
       <h2>Giving from outside Kenya?</h2>
-      <p>Send a bank transfer to our NCBA account. Use "Donation" and your name as the reference, then email us for a receipt.</p>
+      <p>Send a bank transfer to our NCBA account. Use "Donation" and your name as the reference, then email info@mizaniconcept.org or WhatsApp +254 724 116694 with your transfer confirmation for a receipt.</p>
       <dl class="bank-dl">
         <dt>Bank</dt><dd>NCBA Bank, Kahawa Sukari Branch</dd>
         <dt>Account name</dt><dd>PEMS MIZANI LIMITED</dd>
@@ -196,5 +201,6 @@
       <li>Optional: WhatsApp us the confirmation message for a thank-you receipt.</li>
     </ol>
     <a class="btn btn-clay btn-block" href="https://wa.me/254724116694?text=Hi%20Mizani%2C%20I%20have%20just%20donated%20via%20M-Pesa%20Paybill." rel="noopener">Send confirmation on WhatsApp</a>
+    <p class="muted small">Outside Kenya? <a href="#other-ways" data-close-dialog>Use a bank transfer instead</a>.</p>
   </div>
 </dialog>

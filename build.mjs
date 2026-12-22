@@ -18,6 +18,7 @@ const NAV = [
   ["/programs", "Programs"],
   ["/give", "Give"],
   ["/contact", "Contact"],
+  ["/contact?as=youth", "Register for a camp", "nav-cta"],
 ];
 
 const header = (path) => `
@@ -33,7 +34,7 @@ const header = (path) => `
     </button>
     <nav class="nav" aria-label="Main">
       <ul id="nav-list">
-        ${NAV.map(([href, label]) => `<li><a href="${href}"${path === href ? ' aria-current="page"' : ""}>${label}</a></li>`).join("")}
+        ${NAV.map(([href, label, cls]) => `<li${cls ? ` class="${cls}"` : ""}><a href="${href}"${path === href ? ' aria-current="page"' : ""}>${label}</a></li>`).join("")}
       </ul>
     </nav>
     <div class="header-cta">
@@ -70,6 +71,8 @@ const footer = () => `
         <li><a href="/about#model">Whole person model</a></li>
         <li><a href="/about#four-cs">The 4Cs of regeneration</a></li>
         <li><a href="/programs">Programs</a></li>
+        <li><a href="/programs#menstrual-health">Menstrual health</a></li>
+        <li><a href="/programs#educators">Teacher training</a></li>
       </ul>
     </div>
     <div>
@@ -122,10 +125,13 @@ ${meta.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonica
 <meta property="og:image" content="${ogImage}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mizani written in sand: Whole young people. Regenerative communities.">
+<meta property="og:locale" content="en_KE">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${meta.description}">
 <meta name="twitter:image" content="${ogImage}">
+<meta name="twitter:image:alt" content="Mizani written in sand: Whole young people. Regenerative communities.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
@@ -134,9 +140,9 @@ ${meta.preload ? `<link rel="preload" as="image" href="${meta.preload}"${meta.pr
 ${meta.jsonld ? `<script type="application/ld+json">${JSON.stringify(meta.jsonld)}</script>` : ""}
 <script src="/assets/site.js?v=${V.site}" defer></script>
 </head>
-<body>
+<body class="page-${path === "/" ? "home" : path.slice(1)}">
 ${header(path)}
-<main id="main">
+<main id="main" tabindex="-1">
 ${body}
 </main>
 ${footer()}
@@ -147,20 +153,25 @@ ${footer()}
 
 const ORG = {
   "@context": "https://schema.org",
-  "@type": "NGO",
-  "@id": `${SITE}/#org`,
-  name: "Mizani Concept",
-  alternateName: "Mizani",
-  url: SITE,
-  logo: `${SITE}/logo.png`,
-  image: `${SITE}/og-image.jpg`,
-  email: EMAIL,
-  telephone: PHONE,
-  foundingDate: "2017",
-  areaServed: "Kenya",
-  address: { "@type": "PostalAddress", addressCountry: "KE" },
-  description:
-    "Mizani Concept develops whole young people in Kenya through mentorship camps, holistic wellness sessions and educator capacity building, guided by the 4Cs: Culture, Community, Commerce and Conservation.",
+  "@graph": [
+    {
+      "@type": "NGO",
+      "@id": `${SITE}/#org`,
+      name: "Mizani Concept",
+      alternateName: "Mizani",
+      url: `${SITE}/`,
+      logo: `${SITE}/logo.png`,
+      image: `${SITE}/og-image.jpg`,
+      email: EMAIL,
+      telephone: PHONE,
+      foundingDate: "2017",
+      areaServed: { "@type": "Country", name: "Kenya" },
+      address: { "@type": "PostalAddress", addressCountry: "KE" },
+      description: "Mizani Concept develops whole young people in Kenya through mentorship camps, holistic wellness sessions and educator capacity building, guided by the 4Cs: Culture, Community, Commerce and Conservation.",
+      potentialAction: { "@type": "DonateAction", name: "Donate to Mizani Concept", target: `${SITE}/give`, recipient: { "@id": `${SITE}/#org` } },
+    },
+    { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: "Mizani Concept", inLanguage: "en-KE", publisher: { "@id": `${SITE}/#org` } },
+  ],
 };
 
 rmSync(OUT, { recursive: true, force: true });
@@ -178,15 +189,22 @@ for (const file of pages) {
   if (meta.jsonld === "org") meta.jsonld = ORG;
   const name = file.replace(/\.html$/, "");
   const path = name === "index" ? "/" : name === "404" ? "/404" : `/${name}`;
+  if (path !== "/" && !meta.noindex) {
+    const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: meta.crumb || meta.title.split(" | ")[0], item: SITE + path },
+    ] };
+    meta.jsonld = meta.jsonld ? [meta.jsonld, crumbs] : crumbs;
+  }
   const body = raw.slice(m[0].length);
   writeFileSync(join(OUT, file), layout(meta, body, path));
-  if (!meta.noindex) sitemap.push(SITE + (path === "/" ? "/" : path));
+  if (!meta.noindex) sitemap.push({ loc: SITE + (path === "/" ? "/" : path), updated: meta.updated });
 }
 
 writeFileSync(
   join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap
-    .map((u) => `  <url><loc>${u}</loc></url>`)
+    .map((u) => `  <url><loc>${u.loc}</loc>${u.updated ? `<lastmod>${u.updated}</lastmod>` : ""}</url>`)
     .join("\n")}\n</urlset>\n`
 );
 writeFileSync(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
