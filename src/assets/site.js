@@ -1,4 +1,4 @@
-// Mobile menu, M-Pesa dialog, store filter and the contact form (which actually sends now).
+// Mobile menu, M-Pesa dialog and the contact form (which actually sends now).
 const EMAIL = "info@mizaniconcept.org";
 const FORM_ENDPOINT = `https://formsubmit.co/ajax/${EMAIL}`;
 
@@ -45,18 +45,6 @@ function announceCopy(msg) {
   const s = document.querySelector("[data-copy-status]");
   if (s) s.textContent = msg;
 }
-
-// Store category filter
-const filters = document.querySelectorAll(".filters button");
-filters.forEach((btn) =>
-  btn.addEventListener("click", () => {
-    filters.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-    const cat = btn.dataset.filter;
-    document.querySelectorAll(".product").forEach((p) => (p.hidden = cat !== "all" && p.dataset.cat !== cat));
-    const shown = document.querySelectorAll(".product:not([hidden])").length;
-    document.getElementById("filter-status").textContent = `${shown} items shown`;
-  })
-);
 
 // Contact form: preselect audience from ?as=, then send to the Mizani inbox
 const form = document.getElementById("contact-form");

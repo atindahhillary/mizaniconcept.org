@@ -8,8 +8,18 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/store/art-prints",
-      "destination": "/store/beaded-wall-art",
+      "source": "/store",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/store/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/checkout",
+      "destination": "/",
       "permanent": true
     },
     {
