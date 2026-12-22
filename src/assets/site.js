@@ -4,6 +4,21 @@ const FORM_ENDPOINT = `https://formsubmit.co/ajax/${EMAIL}`;
 
 document.body.classList.add("page-" + (location.pathname.replace(/\/$/, "").split("/").pop() || "home"));
 
+// Hide the mobile give bar while the page's first buttons are on screen, so it never covers them
+const giveBar = document.querySelector(".mobile-give");
+const heroButtons = document.querySelector("main > section:first-child .btn-row");
+if (giveBar && heroButtons) {
+  const toggleGiveBar = () => {
+    const r = heroButtons.getBoundingClientRect();
+    const onScreen = r.top < innerHeight && r.bottom > 0;
+    giveBar.classList.toggle("is-hidden", onScreen);
+    giveBar.inert = onScreen;
+  };
+  addEventListener("scroll", toggleGiveBar, { passive: true });
+  addEventListener("resize", toggleGiveBar);
+  toggleGiveBar();
+}
+
 const menuBtn = document.querySelector(".menu-btn");
 const nav = document.querySelector(".nav");
 menuBtn?.addEventListener("click", () => {
